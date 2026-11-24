@@ -36,7 +36,7 @@ jobs:
 
           root = Path("decoome-source")
           sensitive_names = {".env", ".env.local", ".env.production", ".env.staging"}
-          sensitive_keys = re.compile(r"^(APP_KEY|APP_SECRET|.*_PASSWORD|.*_SECRET|.*_TOKEN|.*API_KEY|DB_PASSWORD)\\s*=", re.I)
+          sensitive_keys = re.compile(r"^(APP_KEY|APP_SECRET|.*_PASSWORD|.*_SECRET|.*_TOKEN|.*API_KEY|DB_PASSWORD)\s*=", re.I)
           placeholders = {"", "null", "none", "changeme", "change_me", "your_key", "your_secret", "your_password", "example"}
           findings = []
           for path in root.rglob("*"):
@@ -51,7 +51,7 @@ jobs:
                   if not stripped or stripped.startswith("#") or "=" not in stripped:
                       continue
                   key, value = stripped.split("=", 1)
-                  value = value.strip().strip("\\\"'")
+                  value = value.strip().strip("\"'")
                   if sensitive_keys.match(key.strip()) and value.lower() not in placeholders:
                       findings.append((str(path), key.strip()))
           if findings:
