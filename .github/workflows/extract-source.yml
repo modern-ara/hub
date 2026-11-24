@@ -1,11 +1,7 @@
 name: Extract source.zip into decoome-source
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/extract-source.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -44,7 +40,7 @@ jobs:
           placeholders = {"", "null", "none", "changeme", "change_me", "your_key", "your_secret", "your_password", "example"}
           findings = []
           for path in root.rglob("*"):
-              if not path.is_file() or path.name not in sensitive_names and not path.name.endswith(".env"):
+              if not path.is_file() or (path.name not in sensitive_names and not path.name.endswith(".env")):
                   continue
               try:
                   lines = path.read_text(errors="ignore").splitlines()
@@ -55,7 +51,8 @@ jobs:
                   if not stripped or stripped.startswith("#") or "=" not in stripped:
                       continue
                   key, value = stripped.split("=", 1)
-                  if sensitive_keys.match(key.strip()) and value.strip().strip("\\\"'").lower() not in placeholders:
+                  value = value.strip().strip("\\\"'")
+                  if sensitive_keys.match(key.strip()) and value.lower() not in placeholders:
                       findings.append((str(path), key.strip()))
           if findings:
               for path, key in findings:
