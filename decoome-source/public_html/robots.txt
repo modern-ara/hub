@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /new_ad/submit
+Disallow: /ad/new/
+Disallow: /users/

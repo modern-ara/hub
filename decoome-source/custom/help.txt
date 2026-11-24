@@ -1,0 +1,23 @@
+::: Custom Directory
+
+This folder is intended for your own application-specific classes, such as Controllers, Middleware, Services, or any other PHP classes you may need.
+
+::: Why use this folder?
+
+During system updates, the entire contents of the default `app/` directory may be overwritten or removed.
+To prevent your custom code from being deleted during such updates, you can safely place your files in the `custom/` directory instead.
+
+::: Autoload Enabled
+
+This directory is already registered in `composer.json` under PSR-4 autoloading:
+
+    "Custom\\": "custom/"
+
+:::  Example:
+- Create your middleware in `custom/Middleware/MyMiddleware.php`
+- Use the namespace `Custom\Middleware`
+
+Feel free to organize and use this folder as part of your own project structure.
+
+some included files for better managment :
+\Modules\Listing\Http\Livewire\Ad           ==> custom/app/afterPublish.php

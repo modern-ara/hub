@@ -1,0 +1,19 @@
+this files will override default files
+
+===============================================================
+:: Listing Module
+Sidebar                =>	SideBar.blade.php
+Mobile Menubar         =>	mobileBar.blade.php
+Home Page              =>	home.blade.php
+Special Ads widget     =>	specials_ads_widget.blade.php
+Similar Ads widget     =>	similar_ads_widget.blade.php
+Custom hero in Home    =>	hero.blade.php
+Singe ad view          =>	ad_view.blade.php
+archive loop           =>	archive_loop.blade.php
+Ad Content             =>   ad_content.blade.php
+
+===============================================================
+:: Tags Module
+ShowTag                =>	Tags/show_tags.blade.php
+TagPage                =>	Tags/tag_page.blade
+

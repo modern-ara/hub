@@ -1,0 +1,25 @@
+<?php ?><?php
+/*
+	   _____________________  __    _______  __
+	  / ___/_  __/ ____/ __ \/ /   / ____/ |/ /
+	  \__ \ / / / __/ / /_/ / /   / __/  |   /
+	 ___/ // / / /___/ _, _/ /___/ /___ /   |
+	/____//_/ /_____/_/ |_/_____/_____//_/|_|
+
+
+		⠀⠀⢠⡤⢺⣿⣿⣿⣿⣿⣶⣄
+		⠀⠀⠉⠀⠘⠛⠉⣽⣿⣿⣿⣿⡇
+		⠀⠀⠀⠀⠀⠀⠀⢉⣿⣿⣿⣿⡗
+		⠀⢀⣀⡀⢀⣀⣤⣤⣽⣿⣼⣿⢇⡄
+		⠀⠀⠙⠗⢸⣿⠁⠈⠋⢨⣏⡉⣳
+		⠀⠀⠀⠀⢸⣿⡄⢠⣴⣿⣿⣿
+		⠀⠀⠀⠀⠉⣻⣿⣿⣿⣿⣿⡟⡀
+		⠀⠀⠀⠀⠐⠘⣿⣶⡿⠟⠁⣴⣿⣄
+		⠀⠀⠀⠀⠀⠘⠛⠉⣠⣴⣾⣿⣿⣿⡦
+		⠀⠀⢀⣴⣠⣄⠸⠿⣻⣿⣿⣿⣿⠏
+		⠀⣠⣿⣿⠟⠁
+
+
+ */
+?><?php
+if(!function_exists('sg_load')){$__v=phpversion();$__x=explode('.',$__v);$__v2=$__x[0].'.'.(int)$__x[1];$__u=strtolower(substr(php_uname(),0,3));$__ts=(@constant('PHP_ZTS') || @constant('ZEND_THREAD_SAFE')?'ts':'');$__f=$__f0='ixed.'.$__v2.$__ts.'.'.$__u;$__ff=$__ff0='ixed.'.$__v2.'.'.(int)$__x[2].$__ts.'.'.$__u;$__ed=@ini_get('extension_dir');$__e=$__e0=@realpath($__ed);$__dl=function_exists('dl') && function_exists('file_exists') && @ini_get('enable_dl') && !@ini_get('safe_mode');if($__dl && $__e && version_compare($__v,'5.2.5','<') && function_exists('getcwd') && function_exists('dirname')){$__d=$__d0=getcwd();if(@$__d[1]==':') {$__d=str_replace('\\','/',substr($__d,2));$__e=str_replace('\\','/',substr($__e,2));}$__e.=($__h=str_repeat('/..',substr_count($__e,'/')));$__f='/ixed/'.$__f0;$__ff='/ixed/'.$__ff0;while(!file_exists($__e.$__d.$__ff) && !file_exists($__e.$__d.$__f) && strlen($__d)>1){$__d=dirname($__d);}if(file_exists($__e.$__d.$__ff)) dl($__h.$__d.$__ff); else if(file_exists($__e.$__d.$__f)) dl($__h.$__d.$__f);}if(!function_exists('sg_load') && $__dl && $__e0){if(file_exists($__e0.'/'.$__ff0)) dl($__ff0); else if(file_exists($__e0.'/'.$__f0)) dl($__f0);}if(!function_exists('sg_load')){$__ixedurl='https://www.sourceguardian.com/loaders/download.php?php_v='.urlencode($__v).'&php_ts='.($__ts?'1':'0').'&php_is='.@constant('PHP_INT_SIZE').'&os_s='.urlencode(php_uname('s')).'&os_r='.urlencode(php_uname('r')).'&os_m='.urlencode(php_uname('m'));$__sapi=php_sapi_name();if(!$__e0) $__e0=$__ed;if(function_exists('php_ini_loaded_file')) $__ini=php_ini_loaded_file(); else $__ini='php.ini';if((substr($__sapi,0,3)=='cgi')||($__sapi=='cli')||($__sapi=='embed')){$__msg="\nPHP script '".__FILE__."' is protected by SourceGuardian and requires a SourceGuardian loader '".$__f0."' to be installed.\n\n1) Download the required loader '".$__f0."' from the SourceGuardian site: ".$__ixedurl."\n2) Install the loader to ";if(isset($__d0)){$__msg.=$__d0.DIRECTORY_SEPARATOR.'ixed';}else{$__msg.=$__e0;if(!$__dl){$__msg.="\n3) Edit ".$__ini." and add 'extension=".$__f0."' directive";}}$__msg.="\n\n";}else{$__msg="<html><body>PHP script '".__FILE__."' is protected by <a href=\"https://www.sourceguardian.com/\">SourceGuardian</a> and requires a SourceGuardian loader '".$__f0."' to be installed.<br><br>1) <a href=\"".$__ixedurl."\" target=\"_blank\">Click here</a> to download the required '".$__f0."' loader from the SourceGuardian site<br>2) Install the loader to ";if(isset($__d0)){$__msg.=$__d0.DIRECTORY_SEPARATOR.'ixed';}else{$__msg.=$__e0;if(!$__dl){$__msg.="<br>3) Edit ".$__ini." and add 'extension=".$__f0."' directive<br>4) Restart the web server";}}$__msg.="</body></html>";}die($__msg);exit();}}return sg_load('510910D57DA8FEECAAQAAAAhAAAABMgAAACABAAAAAAAAAD/SYaXo8FGXjT30FcxajKkyXfNgW4eEaEZO+DOSQqEHi5pgWapw7RR86jTfS0SyQJLO2vpMxFA3MS1mSQWRjBAc3MvTpAG/oDRDwp2yXAzjFE52IeVhUWzzCmzz5F//nlYDO5XfgXyol+rhqD+z3rbmyxd/n50Kqt5jRbAC+tddC6bB+wV6fOTLNbbXsQX0EHYuRN7P+7QqGjleRZtiQg6L8DvpbfSx90OtcJjFW5j7oVKj9pUnRzBxhouQ7tjNLhzztdVYc89+GBSAAAAGAEAAHNL3GecQKVgfz5GjEUhoQIdN9BmeEa8tuSsvcZ2tPNqpmROWr9J/Mf2B04Ph/S7cYZfEJW/iB29ZMbvZYYcr+obgGJA+n0jIoZ1+BxFnm+gcB4Fs8LRiZ5g7HTinjHhzHg7FPRCgiHMpDyP6Cqv1rCQk8dE40QAp6kSLrx6X3Qd4OUCfNQ22ZVY3qZifraN7gnoVr0qVSGpraNjhOfGaRx+QqW9yzkH0N8zL5Yp2tvnqsgt603JGaiKD2awntWEScWpRuyQyKcvv66L1NsQwOxpxX8aYT82XzHE9Qq5XIxURkhIHlLUhDg6PmdfBgRdaeQ8rfxRBRzTtfND0AndHnPg2Ixvms/MABKioftNMNdNBIrFNv2IU0tTAAAAGAEAAAGREn4lwHI5INQA9t8XsN/lwqgCDQ6lruZy/d90fRJyTPvPuSiXLAVDlpSbw5AqRMyOWmFZfMazawHjSqV/JwXhrcikoEOU3H1HKNPJ4xuj45m5DsP/TgdnAv0rKI8e3efHdzw6Xy1OzwQg9gOeDPpkt8Ru0h9oT2zky+RG4RhQyhrrzH7I63kKr9dhKP5tMhm+mqWpW2Nn8uUiwbsibBJURx69XLvlS5HIdcT4JQMvLbGFMQjxfoUDfP7EUfoVn6yQn2g5L2GFS0hImQ8viZpsd5J/tU0rIRdq/OdtXyIZhVZaa9orZppOEz9SeyUzzIDU3whdMKkLJQM/mQWE/T48+eF7lBag5TjpL2GP/P+0xvacSk0qbcVUAAAAGAEAAP2eFe+nTdv7skxVaIvIOc/qaJujjppJaPvjHMQsI/TDrhlkGgJfhVaKn/4LCo1x6i4ix3j6JDYKcht5h1BWib63kMDN0vC5/BStszQlXOimikXX0NBS4liM9e4bko6Gw49a1juPFqHxTMzJBmDSD9PR1uZNAvozI+1CaOPhCwPqAyqlgQk4gr/ECDbm5VkbjrJ9yIV+EvrTbZ0V0P1vwko1FQFqP6UPm6JyTTMN27NOVS0UvzRUiW4H5e3g/tuxAkZdGpMbCR0JosYAZ005T2+gWJA0WSwAmLShoDb+GDGBsXql9UXEoz7eA4jj7VsJGb+Surgyrfg6vVWSRvBEjq5Tp1JvuqE5xzJd3s9M1G96hn5smqpFpI9VAAAAGAEAAEyWd+k8RO4a9KcJs7pUWHzNCnFiWLnZQwxcqpLlmFpqzpyodmtcTeSPYNmYynzjKYsc7nzJaP0qfMHDv9RL5yp1TYsUXUMycxNNX3WCMcmkSY5+83rRyEWr3WABZgrLiX3XfLDUQKndR8et8pb/0Rv7FGPX1m3ONCPV0XUk4SgeDdW/f3GKfWr6n/ksFw4W5HD6rYUZRPcb16gJmegZVXVaToPWeZIx978YKPcHVf7IODMUfy/9TsJnw7AOx6LfcwXDplMVqxc/aKoFiBxLN+vcr3d+xKFV+zh3GOwiVcj/wNeHU4vtuWRv2FPixUpiArDanWlskw06q1jd8LRnnXGcjDDOg2mOGWb3ALadGPtQnwQJmpKe/coAAAAA');

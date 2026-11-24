@@ -1,0 +1,9 @@
+@if(\App\Helpers\Configs::get('Wholesale_module',0))
+    @include('wholesale::MobileBar')
+@elseif(\App\Helpers\Configs::get('CarAgency_module',0))
+    @include('caragency::MobileBar')
+@elseif(file_exists(base_path('resources/views/custom/mobileBar.blade.php')))
+    @include('custom.mobileBar')
+@else
+    @include('layouts.mobileBar')
+@endif

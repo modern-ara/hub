@@ -1,0 +1,11 @@
+@font-face {
+    font-family: YekanBakh;
+    font-style: normal;
+    font-weight: 100 1000;
+    font-display: swap;
+    src: url('/assets/fonts/YekanBakh/YekanBakh-VF.ttf') format('truetype');
+}
+
+#map * {
+    font-family: YekanBakh !important;
+}

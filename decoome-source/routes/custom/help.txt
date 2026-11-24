@@ -1,0 +1,7 @@
+create custom route files and define your routes
+
+this files will automatically include :
+routes/custom/web.php
+routes/custom/api.php
+
+Note : Remove "bootstrap/cache/routes-v7.php" after any changes on routes

@@ -1,0 +1,18 @@
+@font-face {
+    font-family: IRANYekanX;
+    font-style: normal;
+    font-weight: 100 1000;
+    font-display: swap;
+    src: url('/assets/fonts/iranyekanx/IRANYekanXVF.woff2') format('woff2-variations'),
+    url('/assets/fonts/iranyekanx/IRANYekanXVF.woff') format('woff-variations');
+}
+
+.ss02 {
+    -moz-font-feature-settings: "ss02";
+    -webkit-font-feature-settings: "ss02";
+    font-feature-settings: "ss02";
+}
+
+#map * {
+    font-family: IRANYekanX !important;
+}

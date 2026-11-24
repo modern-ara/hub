@@ -1,0 +1,119 @@
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: normal;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebregularfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebregularfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: bold;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebboldfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebboldfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebboldfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebboldfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebboldfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 400;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebmediumfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebmediumfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebmediumfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebmediumfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebmediumfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 200;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebthinfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebthinfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebthinfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebthinfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebthinfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 300;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanweblightfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanweblightfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanweblightfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanweblightfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanweblightfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 700;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebblackfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebblackfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebblackfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebblackfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebblackfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 600;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebextraboldfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebextraboldfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebextraboldfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebextraboldfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebextraboldfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 800;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebextrablackfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebextrablackfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebextrablackfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebextrablackfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebextrablackfanum.svg#iranyekan') format('svg');
+}
+
+@font-face {
+    font-family: 'iranyekan';
+    font-style: normal;
+    font-weight: 500;
+    font-display: auto;
+    src: url('/assets/fonts/iranyekan/iranyekanwebregularfanum.eot');
+    src: url('/assets/fonts/iranyekan/iranyekanwebregularfanum.eot?#iefix') format('embedded-opentype'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.woff') format('woff'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.ttf') format('truetype'),
+    url('/assets/fonts/iranyekan/iranyekanwebregularfanum.svg#iranyekan') format('svg');
+}
+
+
+.ss02 {
+    -moz-font-feature-settings: "ss02";
+    -webkit-font-feature-settings: "ss02";
+    font-feature-settings: "ss02";
+}
+
+
+#map * {
+    font-family: IRANYekan !important;
+}

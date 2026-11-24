@@ -1,0 +1,35 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-DTOQoaua.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/components.css": {
+    "file": "assets/components-zXPPTrwO.css",
+    "name": "components",
+    "names": [
+      "components.css"
+    ],
+    "src": "resources/css/components.css",
+    "isEntry": true
+  },
+  "resources/css/vendor.css": {
+    "file": "assets/vendor-EuI6Rsj9.css",
+    "name": "vendor",
+    "names": [
+      "vendor.css"
+    ],
+    "src": "resources/css/vendor.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-qqwIOmcS.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}

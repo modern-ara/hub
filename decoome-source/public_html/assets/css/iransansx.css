@@ -1,0 +1,8 @@
+@font-face {
+    font-family: 'IRANSansX';
+    font-style: normal;
+    font-weight: 100 1000;
+    font-display: swap;
+    src: url('/assets/fonts/IranSansX/IRANSansXV.woff2') format('woff2'),
+    url('/assets/fonts/IranSansX/IRANSansXV.woff') format('woff');
+}
