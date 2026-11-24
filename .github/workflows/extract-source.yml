@@ -1,0 +1,76 @@
+name: Extract source.zip into decoome-source
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/extract-source.yml
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract archive on GitHub runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f source.zip
+          if [ -e decoome-source ]; then
+            echo "Destination decoome-source already exists; refusing to overwrite it."
+            exit 1
+          fi
+          mkdir -p decoome-source
+          unzip -q source.zip -d decoome-source
+          test -n "$(find decoome-source -mindepth 1 -print -quit)"
+
+      - name: Check for populated secret files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          root = Path("decoome-source")
+          sensitive_names = {".env", ".env.local", ".env.production", ".env.staging"}
+          sensitive_keys = re.compile(r"^(APP_KEY|APP_SECRET|.*_PASSWORD|.*_SECRET|.*_TOKEN|.*API_KEY|DB_PASSWORD)\\s*=", re.I)
+          placeholders = {"", "null", "none", "changeme", "change_me", "your_key", "your_secret", "your_password", "example"}
+          findings = []
+          for path in root.rglob("*"):
+              if not path.is_file() or path.name not in sensitive_names and not path.name.endswith(".env"):
+                  continue
+              try:
+                  lines = path.read_text(errors="ignore").splitlines()
+              except OSError:
+                  continue
+              for line in lines:
+                  stripped = line.strip()
+                  if not stripped or stripped.startswith("#") or "=" not in stripped:
+                      continue
+                  key, value = stripped.split("=", 1)
+                  if sensitive_keys.match(key.strip()) and value.strip().strip("\\\"'").lower() not in placeholders:
+                      findings.append((str(path), key.strip()))
+          if findings:
+              for path, key in findings:
+                  print(f"Potential secret detected: {path} ({key}); value hidden.")
+              sys.exit("Extraction stopped to avoid publishing credentials.")
+          print("No populated secret-like values found in environment files.")
+          PY
+
+      - name: Commit extracted files and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add decoome-source
+          git rm .github/workflows/extract-source.yml
+          git commit -m "Extract source.zip into decoome-source"
+          git push
