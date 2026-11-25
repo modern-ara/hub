@@ -355,7 +355,7 @@ final class Decoome_Woo_Bridge {
                 'Accept' => 'application/vnd.github+json',
                 'Authorization' => 'Bearer ' . $github_token,
                 'X-GitHub-Api-Version' => '2022-11-28',
-                'User-Agent' => 'ModernAra-Decoome-WooCommerce-Bridge/1.6.3'
+                'User-Agent' => 'ModernAra-Decoome-WooCommerce-Bridge/1.6.4'
             ]
         ]);
         if (is_wp_error($response)) {
