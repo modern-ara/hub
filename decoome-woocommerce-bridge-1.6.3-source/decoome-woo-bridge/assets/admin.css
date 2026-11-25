@@ -50,3 +50,9 @@
 .dwb-field-error{display:block;padding:9px 12px;border-radius:9px;background:#fff0ef;color:#b53f3b;font-size:11px}
 @media(max-width:900px){.dwb-dynamic-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dwb-dynamic-fields{grid-template-columns:1fr}.dwb-fields-container{padding:12px}}
+
+/* v1.6.4 — searchable official province and city selectors */
+.dwb-location-search{width:100%;box-sizing:border-box;min-height:38px;border:1px solid rgba(124,151,174,.3);border-radius:9px;padding:8px 10px;background:#fff;margin:0 0 7px}
+.dwb-wrap .dwb-field input[type=search]{width:100%;box-sizing:border-box;min-height:38px;border:1px solid rgba(124,151,174,.3);border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.82);margin-bottom:7px}
+.dwb-wrap .dwb-field input[type=search]:focus{border-color:#39a8a8;box-shadow:0 0 0 3px rgba(38,160,160,.12);outline:0}
+.dwb-wrap .dwb-dynamic-field [data-conditional]{display:block}
