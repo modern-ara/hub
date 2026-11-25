@@ -321,17 +321,16 @@ final class Decoome_Woo_Bridge {
         if (is_wp_error($field_data)) return $field_data;
         $payload=[
             'api_token'=>$s['token'], 'title'=>$title, 'phone'=>$s['phone'],
-            'details'=>$field_data['details'], 'fields_cache'=>$field_data['fields_cache'],
             'final_category_level'=>(int)$cat['level'], 'final_category_id'=>(int)$cat['id'],
-            // نام یا شناسه شهر عیناً به‌صورت رشته ارسال می‌شود.
-            'city_id'=>trim((string)$s['city_id']), 'description'=>wp_strip_all_tags($desc),
+            'city_id'=>(string)absint($s['city_id']), 'description'=>wp_strip_all_tags($desc),
             'price'=>(string)$product->get_price(), 'status'=>$s['status'],
-            // سازگاری با اسکریپت موفق: تصویر شاخص در thumb.
             'thumb'=>(string)($images[0] ?? ''),
-            // طبق قرارداد API، images باید آرایه URLها باشد؛ در multipart به images[0], images[1], ... تبدیل می‌شود.
             'images'=>$images,
             'link'=>(string)get_permalink($id)
         ];
+        // Match the real DCOMI form contract: dynamic values are top-level multipart
+        // fields keyed by fields.unique_id, not a JSON string nested under "details".
+        foreach ($field_data['fields'] as $field_key=>$field_value) $payload[$field_key] = $field_value;
         return $payload;
     }
     /** Download the official SQL snapshot from the private Modern Ara GitHub repository. */
@@ -587,7 +586,7 @@ final class Decoome_Woo_Bridge {
     private function submitted_decoome_field_data($level, $category_id, $submitted) {
         $fields = $this->decoome_fields_for_category($level, $category_id);
         if (is_wp_error($fields)) return $fields;
-        $details = []; $cache = [];
+        $payload_fields = [];
         foreach ($fields as $field) {
             $uid = (string)$field['unique_id'];
             if ($uid === '') continue;
@@ -599,8 +598,10 @@ final class Decoome_Woo_Bridge {
                 $allowed = array_column($options, 'value');
                 $values = array_values(array_unique(array_filter(array_map('sanitize_text_field', $raw), function($v) use ($allowed) { return $v !== '' && (!$allowed || in_array($v, $allowed, true)); })));
                 $value = implode('|', $values);
+                $api_value = $values;
             } else {
                 $value = sanitize_text_field((string)$raw);
+                $api_value = $value;
                 if ($value !== '' && $options && in_array($field['type'], ['select','twoSteps'], true)) {
                     $allowed = array_column($options, 'value');
                     if (!in_array($value, $allowed, true)) return new WP_Error('dwb_invalid_option', 'گزینه انتخاب‌شده برای فیلد «'.$field['name'].'» در فهرست دکومی وجود ندارد.');
@@ -622,10 +623,11 @@ final class Decoome_Woo_Bridge {
             }
             if ($value !== '' && $field['type'] === 'number' && !is_numeric($value)) return new WP_Error('dwb_field_numeric', 'فیلد «'.$field['name'].'» باید عددی باشد.');
             if ($value === '') continue;
-            $details[$uid] = $value;
-            $cache[] = ['key'=>$field['name'], 'value'=>$value, 'type'=>$field['type'], 'suffix'=>$field['suffix'] !== '' ? $field['suffix'] : null, 'icon'=>$field['icon']];
+            // DCOMI's native form submits each dynamic field as its own multipart key:
+            // unique_id=value, and unique_id[]=value for multi-select controls.
+            $payload_fields[$uid] = $api_value;
         }
-        return ['details'=>wp_json_encode((object)$details, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES), 'fields_cache'=>wp_json_encode($cache, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)];
+        return ['fields'=>$payload_fields];
     }
     public function preview() {
         $this->guard(); if (!class_exists('WooCommerce')) wp_die('ووکامرس فعال نیست.');
@@ -657,7 +659,7 @@ final class Decoome_Woo_Bridge {
         foreach ($fields as $name => $value) {
             if (is_array($value)) {
                 foreach ($value as $index => $item) {
-                    $field_name = $name . '[' . (string)$index . ']';
+                    $field_name = ($name === 'images') ? ($name . '[' . (string)$index . ']') : ($name . '[]');
                     $body .= '--' . $boundary . "\r\n";
                     $body .= 'Content-Disposition: form-data; name="' . $field_name . '"' . "\r\n\r\n";
                     $body .= (string)$item . "\r\n";
