@@ -707,6 +707,16 @@ final class Decoome_Woo_Bridge {
         if (is_wp_error($schema)) return '<div class="dwb-field-error">فهرست استان‌ها و شهرهای دکومی قابل دریافت نیست: '.esc_html($schema->get_error_message()).'</div>';
         $province_id = absint($s['province_id'] ?? 0);
         $city_id = absint($s['city_id'] ?? 0);
+        if (!$city_id && !empty($s['city_id'])) {
+            $legacy_city = trim((string)$s['city_id']);
+            foreach ($schema['cities'] as $city_row) {
+                if (trim((string)($city_row[0] ?? '')) === $legacy_city) {
+                    $city_id = (int)($city_row[2] ?? 0);
+                    if (!$province_id) $province_id = (int)($city_row[5] ?? 0);
+                    break;
+                }
+            }
+        }
         if (!$province_id && $city_id) {
             foreach ($schema['cities'] as $city_row) if ((int)($city_row[2] ?? 0) === $city_id) { $province_id = (int)($city_row[5] ?? 0); break; }
         }
