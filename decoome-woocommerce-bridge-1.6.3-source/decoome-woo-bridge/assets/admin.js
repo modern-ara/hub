@@ -13,8 +13,6 @@ jQuery(function($){
       var matchesProvince=!attribute||!province||$(this).attr(attribute)===province;
       this.hidden=!(matchesText&&matchesProvince);
     });
-    var selected=$select.find('option:selected');
-    if(selected.length&&selected[0].hidden) $select.val('');
   }
   function refreshLocation(){
     filterSelect($('#dwb-province-select'),$('#dwb-province-search'),null);
