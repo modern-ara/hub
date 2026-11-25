@@ -69,9 +69,18 @@ final class Decoome_Woo_Bridge {
             $s['github_token'] = sanitize_text_field(wp_unslash($_POST['github_token']));
         }
         $schema = $this->decoome_schema($s['github_token'] ?? '');
-        if (is_wp_error($schema)) $this->redirect('dwb-settings', ['location_error'=>'دریافت فهرست استان‌ها و شهرهای دکومی ناموفق بود: '.$schema->get_error_message()]);
+        if (is_wp_error($schema)) {
+            $s['phone'] = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : $s['phone'];
+            update_option(self::OPT, $s, false);
+            $this->redirect('dwb-settings', ['location_error'=>'توکن و شماره تماس ذخیره شد، اما دریافت فهرست رسمی دکومی ممکن نشد. خطا: '.$schema->get_error_message()]);
+        }
         $city_id = absint($_POST['city_id'] ?? 0);
         $province_id = absint($_POST['province_id'] ?? 0);
+        if (!$city_id || !$province_id) {
+            $s['phone'] = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : $s['phone'];
+            update_option(self::OPT, $s, false);
+            $this->redirect('dwb-settings', ['location_error'=>'توکن ذخیره شد. صفحه را تازه‌سازی کنید تا فهرست استان‌ها و شهرهای دکومی نمایش داده شود؛ سپس شهر را انتخاب و دوباره ذخیره کنید.']);
+        }
         $city = null;
         foreach ($schema['cities'] as $row) {
             if ((int)($row[2] ?? 0) === $city_id) { $city = $row; break; }
