@@ -68,7 +68,7 @@ final class Decoome_Woo_Bridge {
         if (isset($_POST['github_token']) && trim((string)wp_unslash($_POST['github_token'])) !== '') {
             $s['github_token'] = sanitize_text_field(wp_unslash($_POST['github_token']));
         }
-        $schema = $this->decoome_schema();
+        $schema = $this->decoome_schema($s['github_token'] ?? '');
         if (is_wp_error($schema)) $this->redirect('dwb-settings', ['location_error'=>'دریافت فهرست استان‌ها و شهرهای دکومی ناموفق بود: '.$schema->get_error_message()]);
         $city_id = absint($_POST['city_id'] ?? 0);
         $province_id = absint($_POST['province_id'] ?? 0);
@@ -326,12 +326,12 @@ final class Decoome_Woo_Bridge {
         return $payload;
     }
     /** Download the official SQL snapshot from the private Modern Ara GitHub repository. */
-    private function decoome_schema() {
+    private function decoome_schema($github_token_override = '') {
         $cached = get_transient('dwb_decoome_schema_v164');
         if (is_array($cached) && !empty($cached['fields']) && !empty($cached['cities']) && !empty($cached['provinces'])) return $cached;
 
         $settings = $this->settings();
-        $github_token = trim((string)($settings['github_token'] ?? ''));
+        $github_token = trim($github_token_override !== '' ? (string)$github_token_override : (string)($settings['github_token'] ?? ''));
         if ($github_token === '') {
             return new WP_Error('dwb_schema_github_auth', 'مخزن GitHub مدرن آرا خصوصی است. برای دریافت ساختار فیلدهای دکومی، یک توکن دسترسی فقط‌خواندنی GitHub را در بخش «تنظیمات اتصال» و فیلد «توکن دسترسی GitHub» ثبت کنید.');
         }
@@ -588,7 +588,7 @@ final class Decoome_Woo_Bridge {
             if (is_array($raw)) {
                 if (!in_array($field['type'], ['multipleSelect','checkBox'], true)) return new WP_Error('dwb_invalid_field', 'قالب مقدار فیلد «'.$field['name'].'» معتبر نیست.');
                 $allowed = array_column($options, 'value');
-                $values = array_values(array_unique(array_filter(array_map('sanitize_text_field', $raw), function($v) use ($allowed) { return $allowed ? in_array($v, $allowed, true) : $v !== ''; })));
+                $values = array_values(array_unique(array_filter(array_map('sanitize_text_field', $raw), function($v) use ($allowed) { return $v !== '' && (!$allowed || in_array($v, $allowed, true)); })));
                 $value = implode('|', $values);
             } else {
                 $value = sanitize_text_field((string)$raw);
