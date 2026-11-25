@@ -65,7 +65,7 @@ API مستندشده فعلی فقط endpoint ایجاد آگهی است. در �
 * اعتبارسنجی فیلدهای اجباری و ارسال details و fields_cache در درخواست انتشار.
 
 
-= 1.6.3 =
+= 1.6.4 =
 - بازطراحی موتور فیلدهای اختصاصی بر اساس ساختار واقعی جدول fields در دیتابیس دکومی؛ شامل تمام انواع ثبت‌شده select، textarea، number، feature، twoSteps، multipleSelect، checkBox و text.
 - خواندن و نگهداری متادیتای help_text، validations، answers، unique_id، suffix، icon، order، place_holder، conditional_logic، labeled، list_id و searchable.
 - پشتیبانی از گزینه‌های آرایه‌ای در multipleSelect و checkBox و تبدیل مقادیر چندانتخابی به قالب جداشده با | در details، مطابق نمونه‌های ذخیره‌شده در دیتابیس دکومی.
@@ -73,3 +73,8 @@ API مستندشده فعلی فقط endpoint ایجاد آگهی است. در �
 - نمایش راهنمای فیلد، پسوند اندازه‌گیری و پشتیبانی از گزینه‌های ساختاریافته در answers.
 - فیلد twoSteps در نبود داده مرجع فهرست در خروجی SQL به‌صورت ورودی متنی امن نمایش داده می‌شود؛ افزونه برای این فیلد گزینه یا API فرضی تولید نمی‌کند.
 - افزایش کلید کش ساختار دیتابیس به v1.6.3 تا داده‌های نسخه قبل با ساختار جدید مخلوط نشوند.
+
+= 1.6.4 =
+* Fixed field-value collection and transmission for all public DCOMI field types.
+* Loads official province and city IDs from the DCOMI database and provides searchable selectors.
+* Sends only WooCommerce short description; full description is never used as fallback.
