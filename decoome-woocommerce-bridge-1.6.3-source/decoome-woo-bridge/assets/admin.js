@@ -2,6 +2,32 @@ jQuery(function($){
   $('#dwb-select-all').on('change',function(){
     $('#dwb-publish-form input[name="product_ids[]"]').prop('checked',this.checked);
   });
+
+  function filterSelect($select,$search,attribute){
+    if(!$select.length) return;
+    var term=($search.val()||'').toString().trim().toLocaleLowerCase();
+    var province=$('#dwb-province-select').val()||'';
+    $select.find('option').each(function(){
+      if(!this.value){this.hidden=false;return;}
+      var matchesText=!term||$(this).text().toLocaleLowerCase().indexOf(term)!==-1;
+      var matchesProvince=!attribute||!province||$(this).attr(attribute)===province;
+      this.hidden=!(matchesText&&matchesProvince);
+    });
+    var selected=$select.find('option:selected');
+    if(selected.length&&selected[0].hidden) $select.val('');
+  }
+  function refreshLocation(){
+    filterSelect($('#dwb-province-select'),$('#dwb-province-search'),null);
+    filterSelect($('#dwb-city-select'),$('#dwb-city-search'),'data-province');
+  }
+  $('#dwb-province-search,#dwb-city-search').on('input',refreshLocation);
+  $('#dwb-province-select').on('change',function(){
+    $('#dwb-city-select').val('');
+    $('#dwb-city-search').val('');
+    refreshLocation();
+  });
+  if($('#dwb-province-select').length) refreshLocation();
+
   function loadDecoomeFields($select){
     var productId=$select.data('product-id'), value=$select.val(), $target=$('#dwb-fields-'+productId);
     if(!productId||!$target.length) return;
@@ -27,16 +53,27 @@ jQuery(function($){
     });
     $form.find('.dwb-category-select').each(function(){if(!$(this).val()) blocked=true;});
     if(blocked){e.preventDefault();window.alert('ابتدا دسته مقصد و دریافت کامل فیلدهای دکومی را برای همه محصولات بررسی کنید.');return false;}
-    $form.find('[name^="decoome_fields["]').each(function(){
-      var name=this.name, match=name.match(/^decoome_fields\[(\d+)\]\[([^\]]+)\](?:\[\])?$/);
-      if(!match) return;
-      var productId=match[1], uid=match[2];
+
+    $form.find('.dwb-dynamic-fields').each(function(){
+      var productId=String($(this).data('product-id')||'');
+      if(!productId) return;
       if(!data[productId]) data[productId]={};
-      if(this.type==='checkbox'){
-        if(!this.checked) return;
-        if(!Array.isArray(data[productId][uid])) data[productId][uid]=[];
-        data[productId][uid].push(this.value);
-      } else data[productId][uid]=$(this).val();
+      $(this).find('.dwb-dynamic-field').each(function(){
+        var $field=$(this), uid=String($field.attr('data-field-uid')||''), type=String($field.attr('data-field-type')||'');
+        if(!uid) return;
+        var $controls=$field.find(':input[name^="decoome_fields["]');
+        if(!$controls.length) return;
+        var $checks=$controls.filter(':checkbox');
+        if($checks.length){
+          var values=[];
+          $checks.each(function(){if(this.checked) values.push(String(this.value));});
+          if(values.length) data[productId][uid]=values;
+          else if(type==='multipleSelect'||type==='checkBox') data[productId][uid]=[];
+          return;
+        }
+        var $control=$controls.filter(':enabled').first();
+        if($control.length) data[productId][uid]=$control.val()==null?'':String($control.val());
+      });
     });
     $form.find('input[name="dwb_fields_json"]').remove();
     $('<input>',{type:'hidden',name:'dwb_fields_json',value:JSON.stringify(data)}).appendTo($form);
