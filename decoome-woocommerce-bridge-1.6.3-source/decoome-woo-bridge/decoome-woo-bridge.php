@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Decoome WooCommerce Bridge
  * Description: انتشار کنترل‌شده محصولات ووکامرس در دکومی با فرایند انتخاب، بازبینی و ارسال.
- * Version: 1.6.3
+ * Version: 1.6.4
  * Author: Modern Ara
  * Requires Plugins: woocommerce
  * Text Domain: decoome-woo-bridge
@@ -10,7 +10,7 @@
 if (!defined('ABSPATH')) exit;
 
 final class Decoome_Woo_Bridge {
-    const VERSION = '1.6.3';
+    const VERSION = '1.6.4';
     const OPT = 'dwb_settings';
     const MAP = 'dwb_category_map';
     const LOG = 'dwb_logs';
@@ -48,7 +48,7 @@ final class Decoome_Woo_Bridge {
     }
     private function settings() {
         return wp_parse_args(get_option(self::OPT, []), [
-            'token'=>'', 'github_token'=>'', 'phone'=>'', 'city_id'=>'', 'city_label'=>'', 'province'=>'', 'status'=>'published',
+            'token'=>'', 'github_token'=>'', 'phone'=>'', 'city_id'=>'', 'city_label'=>'', 'province'=>'', 'province_id'=>'', 'status'=>'published',
             'append_attributes'=>'1', 'allow_resend'=>'0', 'social_network'=>'', 'social_id'=>'', 'show_phone'=>'1', 'chat_enabled'=>'0', 'ad_type'=>'normal', 'work_hours'=>''
         ]);
     }
@@ -62,13 +62,32 @@ final class Decoome_Woo_Bridge {
     }
     public function save_settings() {
         $this->guard(); $s = $this->settings();
-        foreach (['token','phone','city_id','city_label','province'] as $key) {
+        foreach (['token','phone'] as $key) {
             $s[$key] = isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
         }
-        // Keep the existing GitHub credential when the password field is left blank.
         if (isset($_POST['github_token']) && trim((string)wp_unslash($_POST['github_token'])) !== '') {
             $s['github_token'] = sanitize_text_field(wp_unslash($_POST['github_token']));
         }
+        $schema = $this->decoome_schema();
+        if (is_wp_error($schema)) $this->redirect('dwb-settings', ['location_error'=>'دریافت فهرست استان‌ها و شهرهای دکومی ناموفق بود: '.$schema->get_error_message()]);
+        $city_id = absint($_POST['city_id'] ?? 0);
+        $province_id = absint($_POST['province_id'] ?? 0);
+        $city = null;
+        foreach ($schema['cities'] as $row) {
+            if ((int)($row[2] ?? 0) === $city_id) { $city = $row; break; }
+        }
+        if (!$city || !$province_id || (int)($city[5] ?? 0) !== $province_id) {
+            $this->redirect('dwb-settings', ['location_error'=>'استان و شهر انتخاب‌شده معتبر نیستند. ابتدا استان را انتخاب کنید و سپس شهر متناظر را برگزینید.']);
+        }
+        $province = null;
+        foreach ($schema['provinces'] as $row) {
+            if ((int)($row[0] ?? 0) === $province_id) { $province = $row; break; }
+        }
+        if (!$province) $this->redirect('dwb-settings', ['location_error'=>'استان انتخاب‌شده در فهرست دکومی وجود ندارد.']);
+        $s['city_id'] = (string)$city_id;
+        $s['province_id'] = (string)$province_id;
+        $s['city_label'] = (string)($city[0] ?? '');
+        $s['province'] = (string)(($province[3] ?? '') ?: ($province[2] ?? ''));
         $s['status'] = (isset($_POST['status']) && $_POST['status'] === 'awaiting') ? 'awaiting' : 'published';
         $s['append_attributes'] = isset($_POST['append_attributes']) ? '1' : '0';
         $s['allow_resend'] = isset($_POST['allow_resend']) ? '1' : '0';
@@ -274,7 +293,7 @@ final class Decoome_Woo_Bridge {
         if (is_wp_error($cat)) return $cat;
         if (!in_array((int)$cat['level'],[2,3,4],true) || empty($cat['id'])) return new WP_Error('dwb_invalid_mapping','مقصد دسته‌بندی انتخاب‌شده معتبر نیست.');
         if (!$s['token'] || !$s['phone'] || !$s['city_id']) return new WP_Error('dwb_settings','توکن API، شماره تماس و نام یا شناسه شهر باید در تنظیمات تکمیل شوند.');
-        $desc=$product->get_description(); if (!$desc) $desc=$product->get_short_description();
+        $desc=$product->get_short_description();
         if (!empty($s['append_attributes'])) {
             $attrs=[];
             foreach ($product->get_attributes() as $attr) {
@@ -308,8 +327,8 @@ final class Decoome_Woo_Bridge {
     }
     /** Download the official SQL snapshot from the private Modern Ara GitHub repository. */
     private function decoome_schema() {
-        $cached = get_transient('dwb_decoome_schema_v163');
-        if (is_array($cached) && !empty($cached['fields'])) return $cached;
+        $cached = get_transient('dwb_decoome_schema_v164');
+        if (is_array($cached) && !empty($cached['fields']) && !empty($cached['cities']) && !empty($cached['provinces'])) return $cached;
 
         $settings = $this->settings();
         $github_token = trim((string)($settings['github_token'] ?? ''));
@@ -352,12 +371,12 @@ final class Decoome_Woo_Bridge {
         }
 
         $schema = [];
-        foreach (['fields','main_categories','categories','sub_categories'] as $table) {
+        foreach (['fields','main_categories','categories','sub_categories','cities','provinces'] as $table) {
             $rows = $this->parse_sql_insert_table($sql, $table);
             if (!$rows) return new WP_Error('dwb_schema_parse', 'فایل دیتابیس دریافت شد، اما خواندن جدول ' . $table . ' ناموفق بود.');
             $schema[$table] = $rows;
         }
-        set_transient('dwb_decoome_schema_v163', $schema, 12 * HOUR_IN_SECONDS);
+        set_transient('dwb_decoome_schema_v164', $schema, 12 * HOUR_IN_SECONDS);
         return $schema;
     }
     /** Parse a single INSERT statement without executing SQL. */
@@ -482,10 +501,13 @@ final class Decoome_Woo_Bridge {
         if (!is_array($answers)) return [];
         $options = [];
         foreach ($answers as $key => $answer) {
-            if (is_scalar($answer)) $options[] = ['value'=>(string)$answer, 'label'=>(string)$answer];
-            elseif (is_array($answer)) {
+            if (is_scalar($answer)) {
+                $label = (string)$answer;
+                $value = is_string($key) && !is_numeric($key) ? (string)$key : $label;
+                if ($value !== '' && $label !== '') $options[] = ['value'=>$value, 'label'=>$label];
+            } elseif (is_array($answer)) {
                 $label = (string)($answer['label'] ?? $answer['name'] ?? $answer['title'] ?? $answer['value'] ?? '');
-                $value = (string)($answer['value'] ?? $answer['id'] ?? $answer['slug'] ?? $label);
+                $value = (string)($answer['value'] ?? $answer['id'] ?? $answer['slug'] ?? $key ?? $label);
                 if ($label !== '' && $value !== '') $options[] = ['value'=>$value, 'label'=>$label];
             }
         }
@@ -494,8 +516,8 @@ final class Decoome_Woo_Bridge {
     private function render_decoome_fields($product_id, $level, $category_id) {
         $fields = $this->decoome_fields_for_category($level, $category_id);
         if (is_wp_error($fields)) return '<div class="dwb-field-error">'.esc_html($fields->get_error_message()).'</div>';
-        if (!$fields) return '<div class="dwb-fields-empty">برای این دسته‌بندی فیلدی در جدول fields تعریف نشده است.</div>';
-        $html = '<div class="dwb-fields-heading"><strong>مشخصات اختصاصی دکومی</strong><span>'.count($fields).' فیلد</span></div><div class="dwb-dynamic-fields">';
+        if (!$fields) return '<div class="dwb-fields-empty">برای این دسته‌بندی فیلد عمومی فعالی در دیتابیس دکومی تعریف نشده است.</div>';
+        $html = '<div class="dwb-fields-heading"><strong>تمام مشخصات اختصاصی قابل‌ثبت در دکومی</strong><span>'.count($fields).' فیلد</span></div><div class="dwb-dynamic-fields" data-product-id="'.(int)$product_id.'">';
         foreach ($fields as $field) {
             $uid = (string)$field['unique_id'];
             if ($uid === '') continue;
@@ -503,33 +525,40 @@ final class Decoome_Woo_Bridge {
             $rules = $this->field_rule_map($field['validations'] ?? '');
             $required = isset($rules['required']);
             $options = $this->field_answer_options($field['answers'] ?? []);
-            $placeholder = $field['placeholder'] !== '' ? $field['placeholder'] : 'انتخاب یا وارد کردن '. $field['name'];
+            $placeholder = $field['placeholder'] !== '' ? $field['placeholder'] : 'انتخاب یا وارد کردن '.$field['name'];
             $condition = !empty($field['conditional_logic']) ? wp_json_encode($field['conditional_logic'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) : '';
-            $html .= '<div class="dwb-dynamic-field" data-field-uid="'.esc_attr($uid).'" data-field-type="'.esc_attr($field['type']).'"'.($condition !== '' ? ' data-conditional="'.esc_attr($condition).'"' : '').'>';
-            $html .= '<label class="dwb-dynamic-label">'.esc_html($field['name']).($required ? ' <em>*</em>' : '').'</label>';
             $type = (string)$field['type'];
+            $html .= '<div class="dwb-dynamic-field" data-field-uid="'.esc_attr($uid).'" data-field-type="'.esc_attr($type).'" data-field-id="'.(int)$field['id'].'" data-validations="'.esc_attr(wp_json_encode($field['validations'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)).'" data-answers="'.esc_attr(wp_json_encode($field['answers'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)).'" data-list-id="'.esc_attr($field['list_id']).'"'.($condition !== '' ? ' data-conditional="'.esc_attr($condition).'"' : '').'>';
+            $html .= '<label class="dwb-dynamic-label">'.esc_html($field['name']).($required ? ' <em>*</em>' : '').'</label>';
             $max = isset($rules['max']) && is_numeric($rules['max']) ? (float)$rules['max'] : null;
             $min = isset($rules['min']) && is_numeric($rules['min']) ? (float)$rules['min'] : null;
             $required_attr = $required ? ' required' : '';
-            if ($type === 'multipleSelect' || ($type === 'checkBox' && $options)) {
-                $html .= '<div class="dwb-multi-options">';
+            if (($type === 'multipleSelect' || $type === 'checkBox') && $options) {
+                $html .= '<div class="dwb-multi-options" role="group" aria-label="'.esc_attr($field['name']).'">';
                 foreach ($options as $option) $html .= '<label><input type="checkbox" name="'.$name.'[]" value="'.esc_attr($option['value']).'"> <span>'.esc_html($option['label']).'</span></label>';
-                if (!$options) $html .= '<span class="dwb-field-help">گزینه‌ای برای این فیلد در ساختار فعلی دیتابیس ثبت نشده است.</span>';
                 $html .= '</div>';
+            } elseif ($type === 'multipleSelect' && !$options) {
+                $html .= '<input type="text" name="'.$name.'" placeholder="'.esc_attr($placeholder).'"'.($max !== null ? ' maxlength="'.(int)$max.'"' : '').'>';
+                $html .= '<small class="dwb-field-help">فهرست گزینه‌ای برای این فیلد در snapshot دیتابیس موجود نیست؛ مقدار متنی ثبت می‌شود.</small>';
             } elseif ($type === 'select' && $options) {
                 $html .= '<select name="'.$name.'"'.$required_attr.'><option value="">'.esc_html($placeholder).'</option>';
                 foreach ($options as $option) $html .= '<option value="'.esc_attr($option['value']).'">'.esc_html($option['label']).'</option>';
                 $html .= '</select>';
-            } elseif ($type === 'feature' || $type === 'checkBox') {
+            } elseif ($type === 'select') {
+                $html .= '<input type="text" name="'.$name.'" placeholder="'.esc_attr($placeholder).'"'.$required_attr.'>';
+                $html .= '<small class="dwb-field-help">گزینه‌ای برای این فیلد در دیتابیس ثبت نشده است؛ مقدار متنی دریافت می‌شود.</small>';
+            } elseif ($type === 'feature' || ($type === 'checkBox' && !$options)) {
                 $html .= '<select name="'.$name.'"'.$required_attr.'><option value="">انتخاب کنید</option><option value="true">بله</option><option value="false">خیر</option></select>';
             } elseif ($type === 'textarea') {
                 $html .= '<textarea name="'.$name.'" rows="3"'.($max !== null ? ' maxlength="'.(int)$max.'"' : '').' placeholder="'.esc_attr($placeholder).'"'.$required_attr.'></textarea>';
-            } elseif ($type === 'twoSteps') {
-                $html .= '<input type="text" name="'.$name.'" placeholder="'.esc_attr($placeholder).'"'.$required_attr.'>';
-                if (!empty($field['list_id'])) $html .= '<small class="dwb-field-help">این فیلد به فهرست مرحله‌ای دکومی متصل است؛ چون داده‌های منبع فهرست در خروجی دیتابیس ارائه نشده، مقدار آن به‌صورت متنی دریافت می‌شود.</small>';
+            } elseif ($type === 'twoSteps' && $options) {
+                $html .= '<select name="'.$name.'"'.$required_attr.'><option value="">'.esc_html($placeholder).'</option>';
+                foreach ($options as $option) $html .= '<option value="'.esc_attr($option['value']).'">'.esc_html($option['label']).'</option>';
+                $html .= '</select>';
             } else {
                 $input_type = $type === 'number' ? 'number' : 'text';
                 $html .= '<input type="'.$input_type.'" name="'.$name.'" placeholder="'.esc_attr($placeholder).'"'.($input_type === 'number' ? ' step="any"'.($min !== null ? ' min="'.esc_attr((string)$min).'"' : '').($max !== null ? ' max="'.esc_attr((string)$max).'"' : '') : ($max !== null ? ' maxlength="'.(int)$max.'"' : '')).$required_attr.'>';
+                if ($type === 'twoSteps' && !empty($field['list_id'])) $html .= '<small class="dwb-field-help">شناسه فهرست مرحله‌ای: '.esc_html($field['list_id']).'؛ منبع گزینه‌های این فهرست در snapshot دیتابیس وجود ندارد.</small>';
             }
             if ($field['suffix'] !== '') $html .= '<small class="dwb-field-suffix">'.esc_html($field['suffix']).'</small>';
             if ($field['help_text'] !== '') $html .= '<small class="dwb-field-help">'.esc_html($field['help_text']).'</small>';
@@ -552,6 +581,7 @@ final class Decoome_Woo_Bridge {
         $details = []; $cache = [];
         foreach ($fields as $field) {
             $uid = (string)$field['unique_id'];
+            if ($uid === '') continue;
             $rules = $this->field_rule_map($field['validations'] ?? '');
             $raw = $submitted[$uid] ?? '';
             $options = $this->field_answer_options($field['answers'] ?? []);
@@ -566,11 +596,14 @@ final class Decoome_Woo_Bridge {
                     $allowed = array_column($options, 'value');
                     if (!in_array($value, $allowed, true)) return new WP_Error('dwb_invalid_option', 'گزینه انتخاب‌شده برای فیلد «'.$field['name'].'» در فهرست دکومی وجود ندارد.');
                 }
+                if ($value !== '' && $options && in_array($field['type'], ['multipleSelect','checkBox'], true)) {
+                    return new WP_Error('dwb_invalid_field', 'مقدار فیلد چندانتخابی «'.$field['name'].'» باید از گزینه‌های تعریف‌شده انتخاب شود.');
+                }
             }
             if (isset($rules['required']) && $value === '') return new WP_Error('dwb_required_field', 'تکمیل فیلد «'.$field['name'].'» برای این دسته‌بندی الزامی است.');
             if ($value !== '' && isset($rules['max']) && is_numeric($rules['max'])) {
                 $limit = (float)$rules['max'];
-                $actual = $field['type'] === 'number' ? (float)$value : mb_strlen($value);
+                $actual = $field['type'] === 'number' ? (float)$value : (strpos($value, '|') !== false ? count(explode('|',$value)) : mb_strlen($value));
                 if ($actual > $limit) return new WP_Error('dwb_field_max', 'مقدار فیلد «'.$field['name'].'» از حد مجاز بیشتر است.');
             }
             if ($value !== '' && isset($rules['min']) && is_numeric($rules['min'])) {
@@ -669,22 +702,46 @@ final class Decoome_Woo_Bridge {
     }
     private function save_state($id,$status,$message) { update_post_meta($id,self::META,['status'=>$status,'message'=>sanitize_text_field(wp_strip_all_tags((string)$message)),'time'=>current_time('mysql')]); }
     private function log_add(&$logs,$id,$status,$message) { $logs[]=['time'=>current_time('mysql'),'product'=>get_the_title($id).' (#'.$id.')','status'=>$status,'message'=>mb_substr(wp_strip_all_tags((string)$message),0,500)]; }
+    private function location_fields_html($s) {
+        $schema = $this->decoome_schema();
+        if (is_wp_error($schema)) return '<div class="dwb-field-error">فهرست استان‌ها و شهرهای دکومی قابل دریافت نیست: '.esc_html($schema->get_error_message()).'</div>';
+        $province_id = absint($s['province_id'] ?? 0);
+        $city_id = absint($s['city_id'] ?? 0);
+        if (!$province_id && $city_id) {
+            foreach ($schema['cities'] as $city_row) if ((int)($city_row[2] ?? 0) === $city_id) { $province_id = (int)($city_row[5] ?? 0); break; }
+        }
+        $html = '<label class="dwb-field"><span>استان آگهی</span><input type="search" id="dwb-province-search" placeholder="جستجوی استان…" autocomplete="off"><select name="province_id" id="dwb-province-select" required><option value="">انتخاب استان…</option>';
+        foreach ($schema['provinces'] as $row) {
+            $id = (int)($row[0] ?? 0); $name = (string)(($row[3] ?? '') ?: ($row[2] ?? ''));
+            if (!$id || $name === '') continue;
+            $html .= '<option value="'.$id.'" '.selected($province_id,$id,false).'>'.esc_html($name).'</option>';
+        }
+        $html .= '</select></label>';
+        $html .= '<label class="dwb-field"><span>شهر آگهی</span><input type="search" id="dwb-city-search" placeholder="جستجوی شهر…" autocomplete="off"><select name="city_id" id="dwb-city-select" required><option value="">ابتدا استان را انتخاب کنید…</option>';
+        foreach ($schema['cities'] as $row) {
+            $id = (int)($row[2] ?? 0); $name = (string)($row[0] ?? ''); $pid = (int)($row[5] ?? 0);
+            if (!$id || $name === '') continue;
+            $html .= '<option value="'.$id.'" data-province="'.$pid.'" '.selected($city_id,$id,false).'>'.esc_html($name).'</option>';
+        }
+        $html .= '</select><small>فهرست کامل شهرها و استان‌ها از جدول‌های cities و provinces دیتابیس دکومی خوانده می‌شود. شناسه عددی شهر انتخاب‌شده در API ارسال خواهد شد.</small></label>';
+        $html .= '<input type="hidden" name="city_label" value="'.esc_attr($s['city_label'] ?? '').'"><input type="hidden" name="province" value="'.esc_attr($s['province'] ?? '').">';
+        return $html;
+    }
     public function settings_page() {
         $s=$this->settings(); echo '<div class="wrap dwb-wrap"><div class="dwb-hero"><div><span class="dwb-eyebrow">CONNECTION SETTINGS</span><h1>تنظیمات اتصال</h1><p>اطلاعات احراز هویت و اطلاعات عمومی موردنیاز API ورودی دکومی.</p></div><div class="dwb-hero-mark">⚙</div></div>';
         if (isset($_GET['saved'])) echo '<div class="notice notice-success"><p>تنظیمات ذخیره شد.</p></div>';
+        if (isset($_GET['location_error'])) echo '<div class="notice notice-error"><p>'.esc_html(sanitize_text_field(wp_unslash($_GET['location_error']))).'</p></div>';
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" class="dwb-panel">'; wp_nonce_field('dwb_action'); echo '<input type="hidden" name="action" value="dwb_save_settings"><div class="dwb-form-grid">';
         $this->field('توکن API دکومی','token',$s['token'],'password','توکن محرمانه؛ فقط در درخواست API استفاده می‌شود.');
-        echo '<label class="dwb-field"><span>توکن دسترسی GitHub</span><input type="password" name="github_token" value="" autocomplete="new-password" placeholder="'.(!empty($s['github_token'])?'توکن ذخیره شده؛ برای حفظ آن خالی بگذارید':'توکن Fine-grained با دسترسی Contents: Read-only').'"><small>مخزن سورس مدرن آرا خصوصی است. یک Fine-grained Personal Access Token با دسترسی فقط‌خواندنی Contents برای مخزن modern-ara/hub وارد کنید. توکن در تنظیمات وردپرس ذخیره می‌شود و در گزارش‌ها نمایش داده نمی‌شود.</small></label>';
+        echo '<label class="dwb-field"><span>توکن دسترسی GitHub</span><input type="password" name="github_token" value="" autocomplete="new-password" placeholder="'.(!empty($s['github_token'])?'توکن ذخیره شده؛ برای حفظ آن خالی بگذارید':'توکن Fine-grained با دسترسی Contents: Read-only').'"><small>برای دریافت فهرست شهرها، استان‌ها و فیلدهای دکومی، توکن فقط‌خواندنی Contents مخزن modern-ara/hub لازم است.</small></label>';
         $this->field('شماره تماس آگهی','phone',$s['phone'],'text','شماره‌ای که برای آگهی ارسال می‌شود.');
-        $this->field('شهر (شناسه یا نام شهر)','city_id',$s['city_id'],'text','طبق مستندات API، نام شهر نیز پذیرفته می‌شود. مقدار متنی بدون تبدیل به عدد ارسال خواهد شد.');
-        $this->field('نام شهر برای نمایش','city_label',$s['city_label'],'text','اختیاری؛ صرفاً جهت یادآوری در پنل.');
-        $this->field('استان','province',$s['province'],'text','اختیاری؛ در قرارداد فعلی API ارسال نمی‌شود.');
+        echo $this->location_fields_html($s);
         echo '</div><div class="dwb-section-title">اطلاعات تکمیلی آگهی</div><div class="dwb-form-grid">';
         echo '<label class="dwb-field"><span>شبکه اجتماعی</span><select name="social_network"><option value="">انتخاب نشده</option>'; foreach (['instagram'=>'اینستاگرام','whatsapp'=>'واتساپ','bale'=>'بله','eitaa'=>'ایتا','rubika'=>'روبیکا','soroush'=>'سروش پلاس','rubino'=>'روبینو','website'=>'سایر (لینک سایت)'] as $k=>$v) echo '<option value="'.esc_attr($k).'" '.selected($s['social_network'],$k,false).'>'.esc_html($v).'</option>'; echo '</select></label>';
         $this->field('شناسه شبکه اجتماعی یا لینک سایت','social_id',$s['social_id'],'text','برای سایت، لینک کامل یا دامنه؛ برای شبکه‌ها فقط شناسه کاربری.');
         $this->field('ساعات کاری','work_hours',$s['work_hours'],'text','مثلاً شنبه تا چهارشنبه ۹ تا ۱۷.');
-        echo '</div><div class="dwb-form-grid"><label class="dwb-check"><input type="checkbox" name="show_phone" value="1" '.checked($s['show_phone'],'1',false).'> نمایش شماره تماس</label><label class="dwb-check"><input type="checkbox" name="chat_enabled" value="1" '.checked($s['chat_enabled'],'1',false).'> فعال‌سازی چت آنلاین</label><label class="dwb-field"><span>نوع آگهی</span><select name="ad_type"><option value="normal" '.selected($s['ad_type'],'normal',false).'>آگهی عادی</option><option value="permanent" '.selected($s['ad_type'],'permanent',false).'>آگهی دائمی</option></select></label></div><div class="dwb-section-title">رفتار انتشار</div><div class="dwb-form-grid"><label class="dwb-field"><span>وضعیت آگهی</span><select name="status"><option value="published" '.selected($s['status'],'published',false).'>منتشرشده</option><option value="awaiting" '.selected($s['status'],'awaiting',false).'>در انتظار تأیید</option></select></label><label class="dwb-check"><input type="checkbox" name="append_attributes" value="1" '.checked($s['append_attributes'],'1',false).'> افزودن ویژگی‌های ووکامرس به انتهای توضیحات</label><label class="dwb-check"><input type="checkbox" name="allow_resend" value="1" '.checked($s['allow_resend'],'1',false).'> اجازه ارسال مجدد محصولاتی که قبلاً پاسخ موفق گرفته‌اند</label></div><div class="dwb-form-footer"><button class="button button-primary dwb-primary">ذخیره تنظیمات</button></div></form>';
-        echo '<div class="dwb-note"><strong>اتصال صحیح:</strong> افزونه API ورودی <code>'.esc_html(self::API).'</code> را با multipart/form-data و مشابه cURL CURLOPT_POSTFIELDS فراخوانی می‌کند. thumb و link مطابق اسکریپت موفق و images به‌صورت آرایه URLها ارسال می‌شوند. وب‌هوک خروجی، N8N و N8N Blog Posts هیچ نقشی در این اتصال ندارند. در نسخه فعلی، city_id به‌صورت رشته ارسال می‌شود؛ بنابراین نام شهر به مقدار صفر تبدیل نخواهد شد. فهرست شهرهای قابل انتخاب و فهرست کامل زیر‌دسته‌های دکومی تا زمان ارائه API رسمی در افزونه حدس زده نمی‌شوند.</div></div>';
+        echo '</div><div class="dwb-form-grid"><label class="dwb-check"><input type="checkbox" name="show_phone" value="1" '.checked($s['show_phone'],'1',false).'> نمایش شماره تماس</label><label class="dwb-check"><input type="checkbox" name="chat_enabled" value="1" '.checked($s['chat_enabled'],'1',false).'> فعال‌سازی چت آنلاین</label><label class="dwb-field"><span>نوع آگهی</span><select name="ad_type"><option value="normal" '.selected($s['ad_type'],'normal',false).'>آگهی عادی</option><option value="permanent" '.selected($s['ad_type'],'permanent',false).'>آگهی دائمی</option></select></label></div><div class="dwb-section-title">رفتار انتشار</div><div class="dwb-form-grid"><label class="dwb-field"><span>وضعیت آگهی</span><select name="status"><option value="published" '.selected($s['status'],'published',false).'>منتشرشده</option><option value="awaiting" '.selected($s['status'],'awaiting',false).'>در انتظار تأیید</option></select></label><label class="dwb-check"><input type="checkbox" name="append_attributes" value="1" '.checked($s['append_attributes'],'1',false).'> افزودن ویژگی‌های ووکامرس به توضیحات مختصر</label><label class="dwb-check"><input type="checkbox" name="allow_resend" value="1" '.checked($s['allow_resend'],'1',false).'> اجازه ارسال مجدد محصولاتی که قبلاً پاسخ موفق گرفته‌اند</label></div><div class="dwb-form-footer"><button class="button button-primary dwb-primary">ذخیره تنظیمات</button></div></form>';
+        echo '<div class="dwb-note"><strong>اتصال:</strong> درخواست API با multipart/form-data ارسال می‌شود. توضیحات فقط از فیلد «توضیحات مختصر» ووکامرس خوانده می‌شود و توضیحات کامل محصول هرگز جایگزین آن نخواهد شد. شهر با شناسه واقعی شهر از فهرست دیتابیس دکومی ارسال می‌شود.</div></div>';
     }
     private function field($label,$name,$value,$type='text',$hint='') { echo '<label class="dwb-field"><span>'.esc_html($label).'</span><input type="'.esc_attr($type).'" name="'.esc_attr($name).'" value="'.esc_attr($value).'" autocomplete="off">'.($hint?'<small>'.esc_html($hint).'</small>':'').'</label>'; }
     public function logs_page() {
